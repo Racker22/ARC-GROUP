@@ -1,0 +1,485 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  leads     Lead[]
+}
+
+model Project {
+  id             Int                  @id @default(autoincrement())
+  title          String
+  slug           String               @unique
+  location       String
+  city           String
+  address        String
+  projectType    String
+  status         String
+  projectStatus  String
+  launchDate     DateTime?
+  priceStarting  BigInt
+  reraNumber     String?
+  googleMapUrl   String?
+  description    String
+  featuredImage  String?
+  possessionDate DateTime
+  createdAt      DateTime             @default(now())
+  amenities      Amenity[]
+  bookings       Booking[]
+  updates        ConstructionUpdate[]
+  documents      Document[]
+  floorPlans     FloorPlan[]
+  gallery        Gallery[]
+  leads          Lead[]
+  siteVisits     SiteVisit[]
+  towers         Tower[]
+  isFeatured     Boolean              @default(false)
+
+  isPublished Boolean @default(true)
+}
+
+model Amenity {
+  id        Int     @id @default(autoincrement())
+  name      String
+  icon      String?
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Gallery {
+  id           Int      @id @default(autoincrement())
+  imageUrl     String
+  thumbnail    String?
+  caption      String?
+  altText      String?
+  category     String
+  displayOrder Int      @default(0)
+  isFeatured   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  projectId    Int
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id Int @id @default(autoincrement())
+
+  // Basic Details
+  name  String
+  phone String
+  email String?
+
+  // New Customer Information
+  address String?
+  city    String?
+  state   String?
+  pincode String?
+
+  occupation String?
+  company    String?
+
+  panNumber    String?
+  aadharNumber String?
+
+  dateOfBirth DateTime?
+
+  maritalStatus String?
+
+  profilePhoto String?
+
+  // Property Interest
+  budget        String?
+  configuration String?
+  source        LeadSource?
+
+  // Sales
+  status LeadStatus @default(NEW)
+
+  assignedToId Int?
+  assignedTo   User? @relation(fields: [assignedToId], references: [id])
+
+  followUpDate DateTime?
+  notes        String?
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id])
+
+  siteVisits SiteVisit[]
+  bookings   Booking[]
+
+  customerDocuments CustomerDocument[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteVisit {
+  id        Int      @id @default(autoincrement())
+  visitDate DateTime
+  status    String   @default("Scheduled")
+  leadId    Int
+  projectId Int
+  createdAt DateTime @default(now())
+  remarks   String?
+  visitTime String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id])
+}
+
+model Booking {
+  id Int @id @default(autoincrement())
+
+  bookingNumber String @unique
+
+  bookingDate DateTime
+
+  bookingAmount BigInt
+
+  agreementValue BigInt
+
+  bookingStatus BookingStatus
+
+  remarks String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  leadId Int
+  lead   Lead @relation(fields: [leadId], references: [id])
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id])
+
+  unitId Int  @unique
+  unit   Unit @relation(fields: [unitId], references: [id])
+
+  payments Payment[]
+}
+
+model FloorPlan {
+  id         Int     @id @default(autoincrement())
+  unitType   String
+  carpetArea Float
+  imageUrl   String
+  price      BigInt
+  projectId  Int
+  project    Project @relation(fields: [projectId], references: [id])
+}
+
+model Document {
+  id        Int     @id @default(autoincrement())
+  title     String
+  fileUrl   String
+  type      String
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id])
+}
+
+model CustomerDocument {
+  id Int @id @default(autoincrement())
+
+  title String
+
+  documentType String
+
+  fileUrl String
+
+  publicId String
+
+  fileType String?
+
+  fileSize Int?
+
+  uploadedAt DateTime @default(now())
+
+  leadId Int
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id Int @id @default(autoincrement())
+
+  amount BigInt
+
+  paymentDate DateTime @default(now())
+
+  paymentMode PaymentMode
+
+  transactionId String?
+
+  remarks String?
+
+  bookingId Int
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Blog {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String   @unique
+  content   String
+  image     String?
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Testimonial {
+  id           Int     @id @default(autoincrement())
+  customerName String
+  rating       Int
+  review       String
+  image        String?
+}
+
+model ConstructionUpdate {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  imageUrl    String
+  updateDate  DateTime
+  projectId   Int
+  project     Project  @relation(fields: [projectId], references: [id])
+}
+
+model Setting {
+  id          Int     @id @default(autoincrement())
+  companyName String
+  email       String
+  phone       String
+  address     String
+  facebook    String?
+  instagram   String?
+  youtube     String?
+  whatsapp    String?
+}
+
+model Tower {
+  id Int @id @default(autoincrement())
+
+  name String
+
+  description String?
+
+  totalFloors Int?
+
+  projectId Int
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  floors Floor[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model Floor {
+  id Int @id @default(autoincrement())
+
+  floorNumber Int
+
+  name String?
+
+  towerId Int
+
+  tower Tower @relation(fields: [towerId], references: [id], onDelete: Cascade)
+
+  units Unit[]
+}
+
+model Unit {
+  id Int @id @default(autoincrement())
+
+  // Identification
+  unitNumber String  @unique
+  unitCode   String?
+
+  // Configuration
+  configuration String
+  unitType      String?
+
+  // Areas
+  carpetArea   Float
+  builtupArea  Float?
+  saleableArea Float?
+  terraceArea  Float?
+
+  // Floor Details
+  floorId Int
+  floor   Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+
+  // Features
+  facing       String?
+  balcony      Int?
+  bathroom     Int?
+  parkingType  String?
+  parkingCount Int     @default(0)
+
+  // Pricing
+  price        BigInt
+  plc          BigInt?
+  gst          BigInt?
+  maintenance  BigInt?
+  stampDuty    BigInt?
+  registration BigInt?
+  otherCharges BigInt?
+
+  // Status
+  status         UnitStatus @default(AVAILABLE)
+  possessionDate DateTime?
+  remarks        String?
+
+  // NEW FIELDS
+  createdBy Int?
+  updatedBy Int?
+
+  isActive Boolean @default(true)
+
+  // Relations
+  booking      Booking?
+  images       UnitImage[]
+  priceHistory PriceHistory[]
+  documents    UnitDocument[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UnitImage {
+  id Int @id @default(autoincrement())
+
+  imageUrl String
+
+  publicId String
+
+  title String?
+
+  unitId Int
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model PriceHistory {
+  id Int @id @default(autoincrement())
+
+  oldPrice BigInt
+
+  newPrice BigInt
+
+  changedAt DateTime @default(now())
+
+  remarks String?
+
+  unitId Int
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+}
+
+model UnitDocument {
+  id Int @id @default(autoincrement())
+
+  title String
+
+  documentType String
+
+  fileUrl String
+
+  publicId String?
+
+  remarks String?
+
+  uploadedAt DateTime @default(now())
+
+  uploadedBy Int?
+
+  unitId Int
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  SITE_VISIT
+  NEGOTIATION
+  BOOKED
+  LOST
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum UnitStatus {
+  AVAILABLE
+
+  RESERVED
+
+  BLOCKED
+
+  BOOKED
+
+  SOLD
+
+  CANCELLED
+}
+
+enum PaymentMode {
+  CASH
+
+  CHEQUE
+
+  RTGS
+
+  NEFT
+
+  UPI
+
+  CARD
+
+  LOAN
+}
+
+enum LeadSource {
+  WEBSITE
+
+  FACEBOOK
+
+  GOOGLE
+
+  INSTAGRAM
+
+  MAGICBRICKS
+
+  NOBROKER
+
+  ACRES99
+
+  HOARDING
+
+  WALKIN
+
+  REFERENCE
+
+  OTHER
+}
